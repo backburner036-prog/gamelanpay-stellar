@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GamelanPay — Nusantara Remittance on Stellar Testnet</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;background:#160b06;color:#f7e8c9}
+.hero{padding:48px 6vw;background:radial-gradient(circle at 80% 10%,#b7791f55,transparent 40%),linear-gradient(135deg,#2b1206,#571f08 55%,#0d2b26)}
+.batik{height:14px;background:repeating-linear-gradient(45deg,#d4a017 0 10px,#7a2e0e 10px 20px,#14665a 20px 30px)}
+h1{font-size:clamp(38px,7vw,76px);margin:.1em 0;color:#ffd977}h2{color:#8a4b08}.sub{font-size:20px;max-width:760px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;padding:24px 6vw}
+.card{background:#fff8e7;color:#2b1608;border-radius:18px;padding:20px;box-shadow:0 10px 30px #0008}
+button{background:#14665a;color:white;border:0;border-radius:999px;padding:12px 18px;font-weight:bold;cursor:pointer}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid #c9a86a;margin:6px 0 12px}
+.big{font-size:34px;color:#8a4b08;font-weight:bold}.mono{font-family:monospace;word-break:break-all;font-size:12px}
+.islands{font-size:19px;line-height:2}.note{padding:0 6vw 36px;color:#e8cf9f}pre{white-space:pre-wrap;background:#201106;color:#ffe9b0;padding:14px;border-radius:12px;max-height:260px;overflow:auto}
+</style></head><body><div class="batik"></div>
+<section class="hero"><div>STELLAR HACKS · FULL ORBIT · TESTNET</div>
+<h1>GamelanPay</h1><p class="sub">Send value across the Nusantara archipelago like a gamelan strike — fast, cheap, and final on Stellar. Live testnet ledger, real Friendbot accounts, real signed XLM payments. Keys are generated in your browser and never leave it.</p>
+<p><button onclick="refreshNetwork()">Refresh live network</button> <span id="net">loading Horizon testnet…</span></p></section>
+<main class="grid">
+<section class="card"><h2>Live Stellar Testnet</h2><div class="big" id="ledger">—</div><p>Latest ledger sequence</p><p id="fees">Fee stats loading…</p><p class="mono">horizon-testnet.stellar.org</p></section>
+<section class="card"><h2>Create a funded testnet wallet</h2><p>Generates an Ed25519 keypair locally, then Friendbot funds it with test XLM.</p><button onclick="createWallet()">Create + fund wallet</button><div id="wallet"></div></section>
+<section class="card"><h2>Send test XLM</h2><label>Destination public key<input id="dest" placeholder="G..."></label>
+<label>Amount XLM<input id="amount" type="number" value="1" min="0.0000001" step="0.1"></label>
+<label>Route<select id="route"><option>Jakarta → Surabaya</option><option>Makassar → Jayapura</option><option>Medan → Banda Aceh</option><option>Denpasar → Kupang</option><option>Pontianak → Banjarmasin</option></select></label>
+<button onclick="sendPayment()">Sign + submit payment</button><div id="pay"></div></section>
+<section class="card"><h2>Archipelago routes</h2><div class="islands">Java · Sumatra · Kalimantan<br>Sulawesi · Bali · Nusa Tenggara<br>Maluku · Papua</div><p>One Stellar payment, memo-tagged by route, settled in seconds for a fraction of a cent.</p></section>
+<section class="card"><h2>Account lookup</h2><label>Public key<input id="lookup" placeholder="G..."></label><button onclick="lookupAccount()">Fetch balances</button><pre id="lookupOut">No lookup yet.</pre></section>
+<section class="card"><h2>Why Stellar?</h2><p>Built-in DEX, path payments, 3–5s finality, and fees low enough for micro-remittances to island communities where bank branches are a boat ride away.</p></section>
+</main><p class="note">Testnet only. Test XLM has no monetary value. Never paste a mainnet secret into any web page.</p><div class="batik"></div>
+<script type="module">
+import * as StellarSdk from 'https://esm.sh/@stellar/stellar-sdk@13.1.0';
+const H='https://horizon-testnet.stellar.org';let kp=null;
+const $=id=>document.getElementById(id);
+window.refreshNetwork=async()=>{try{const l=await(await fetch(H+'/ledgers?order=desc&limit=1')).json();const rec=l._embedded.records[0];$('ledger').textContent='#'+rec.sequence.toLocaleString();
+const f=await(await fetch(H+'/fee_stats')).json();$('fees').textContent='Base fee '+f.last_ledger_base_fee+' stroops · capacity usage '+(f.ledger_capacity_usage*100).toFixed(1)+'%';
+$('net').textContent='● live · closed '+rec.closed_at;}catch(e){$('net').textContent='Horizon error: '+e.message}};
+window.createWallet=async()=>{$('wallet').textContent='Generating + funding…';kp=StellarSdk.Keypair.random();
+const r=await fetch('https://friendbot.stellar.org?addr='+encodeURIComponent(kp.publicKey()));const j=await r.json();
+$('wallet').innerHTML='<p><b>Public:</b></p><p class=mono>'+kp.publicKey()+'</p><p><b>Secret (browser only, testnet):</b></p><p class=mono>'+kp.secret()+'</p><p>Friendbot: '+(j.successful?'funded ✓':'see console')+'</p>';$('lookup').value=kp.publicKey();};
+window.sendPayment=async()=>{if(!kp){$('pay').textContent='Create a wallet first.';return}
+try{const server=new StellarSdk.Horizon.Server(H);const acct=await server.loadAccount(kp.publicKey());
+const tx=new StellarSdk.TransactionBuilder(acct,{fee:StellarSdk.BASE_FEE,networkPassphrase:StellarSdk.Networks.TESTNET})
+.addOperation(StellarSdk.Operation.payment({destination:$('dest').value.trim(),asset:StellarSdk.Asset.native(),amount:String($('amount').value)}))
+.addMemo(StellarSdk.Memo.text($('route').value.slice(0,28))).setTimeout(60).build();tx.sign(kp);
+const res=await server.submitTransaction(tx);$('pay').innerHTML='<p>✓ Settled</p><p class=mono>'+res.hash+'</p>';}
+catch(e){$('pay').textContent='Error: '+(e.response?.data?.extras?.result_codes?.operations||e.message)}};
+window.lookupAccount=async()=>{const a=$('lookup').value.trim();const r=await fetch(H+'/accounts/'+a);const j=await r.json();
+$('lookupOut').textContent=r.ok?j.balances.map(b=>(b.asset_type==='native'?'XLM':b.asset_code)+': '+b.balance).join('\n')+'\nSequence: '+j.sequence:JSON.stringify(j,null,2)};
+refreshNetwork();
+</script></body></html>
