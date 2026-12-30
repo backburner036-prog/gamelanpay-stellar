@@ -32,3 +32,5 @@ Testnet only — test XLM has no value. Secrets are generated client-side and ne
 Docs: [Architecture](docs/ARCHITECTURE.md) · [FAQ](FAQ.md) · [AGENTS.md](AGENTS.md) · [CHANGELOG](CHANGELOG.md)
 
 **Docs:** [Development guide](docs/DEVELOPMENT.md)
+
+**Docs:** [Troubleshooting](docs/TROUBLESHOOTING.md)
