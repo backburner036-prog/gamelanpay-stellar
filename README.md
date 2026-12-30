@@ -1,5 +1,8 @@
 # GamelanPay — Nusantara Remittance on Stellar Testnet
 
+**Docs:** [FAQ](FAQ.md) · [AGENTS.md](AGENTS.md) · [CHANGELOG](CHANGELOG.md)
+
+
 Built for **Stellar Hacks: Full Orbit** (DoraHacks). Send value across the Indonesian archipelago like a gamelan strike — fast, cheap, final on Stellar.
 
 ## What works (live testnet, no mocks)
