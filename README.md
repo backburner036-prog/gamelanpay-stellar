@@ -30,3 +30,5 @@ Testnet only — test XLM has no value. Secrets are generated client-side and ne
 - From `GC7SRHXDEOITVRV3PMGG5IAIKBQ2I3G6C4NLRXRQVSVQAY6OGNRQFWBX` to `GDJNHTU5FFDKTQMWWFCMLXTWKWUTCZVPJQVJMIOEMLYCEJBEP3BHTXMB`
 
 Docs: [Architecture](docs/ARCHITECTURE.md) · [FAQ](FAQ.md) · [AGENTS.md](AGENTS.md) · [CHANGELOG](CHANGELOG.md)
+
+**Docs:** [Development guide](docs/DEVELOPMENT.md)
