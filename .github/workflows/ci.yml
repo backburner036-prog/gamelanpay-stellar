@@ -15,3 +15,5 @@ jobs:
           test -s index.html
           node --check test.mjs
           grep -qi 'stellar' index.html
+      - name: Repository smoke check
+        run: python3 tests/smoke.py
